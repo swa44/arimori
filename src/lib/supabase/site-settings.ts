@@ -1,6 +1,7 @@
 import { createClient as createPublicClient } from "@supabase/supabase-js";
 import { isSupabaseConfigured, requireSupabaseConfig } from "./config";
 import type { AboutStageImage } from "@/data/about-stages";
+import type { HomeSlide } from "@/data/home-slides";
 
 export const defaultHomeHero = {
   kicker: "TRADITION, CLOSE TO YOU",
@@ -21,6 +22,15 @@ export async function getAboutStageImages() {
   const { data, error } = await supabase.from("ARIMORI_about_stage_images").select("*").order("stage_key").order("display_order").order("created_at");
   if (error) return [];
   return (data ?? []) as AboutStageImage[];
+}
+
+export async function getHomeSlides() {
+  if (!isSupabaseConfigured()) return [] as HomeSlide[];
+  const { supabaseUrl, supabasePublishableKey } = requireSupabaseConfig();
+  const supabase = createPublicClient(supabaseUrl, supabasePublishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await supabase.from("ARIMORI_home_slides").select("*").order("display_order").order("created_at");
+  if (error) return [];
+  return (data ?? []) as HomeSlide[];
 }
 
 export async function getAboutImagePath() {

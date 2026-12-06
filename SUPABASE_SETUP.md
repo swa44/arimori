@@ -520,6 +520,53 @@ for delete to authenticated
 using ((select public."ARIMORI_is_admin"()));
 ```
 
+### PC 메인 슬라이드 사진
+
+PC 화면 홈 상단의 전체 화면 슬라이더 사진을 관리한다. 관리자 `기타 > PC 메인 슬라이드` 메뉴에서 사용한다. 사진 파일은 기존 `ARIMORI_site_images` 버킷의 `home-slides/` 폴더에 저장되므로 Storage 설정은 추가로 필요하지 않다. SQL Editor에서 아래 블록 전체를 한 번 실행한다.
+
+```sql
+create table if not exists public."ARIMORI_home_slides" (
+  id uuid primary key default gen_random_uuid(),
+  image_path text not null unique,
+  display_order integer not null default 0,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists "ARIMORI_home_slides_order_idx"
+  on public."ARIMORI_home_slides" (display_order, created_at);
+
+alter table public."ARIMORI_home_slides" enable row level security;
+revoke all on table public."ARIMORI_home_slides" from anon, authenticated;
+grant select on table public."ARIMORI_home_slides" to anon, authenticated;
+grant insert, update, delete on table public."ARIMORI_home_slides" to authenticated;
+
+drop policy if exists "ARIMORI_public_read_home_slides" on public."ARIMORI_home_slides";
+create policy "ARIMORI_public_read_home_slides"
+on public."ARIMORI_home_slides"
+for select to anon, authenticated
+using (true);
+
+drop policy if exists "ARIMORI_admin_insert_home_slides" on public."ARIMORI_home_slides";
+create policy "ARIMORI_admin_insert_home_slides"
+on public."ARIMORI_home_slides"
+for insert to authenticated
+with check ((select public."ARIMORI_is_admin"()) and created_by = (select auth.uid()));
+
+drop policy if exists "ARIMORI_admin_update_home_slides" on public."ARIMORI_home_slides";
+create policy "ARIMORI_admin_update_home_slides"
+on public."ARIMORI_home_slides"
+for update to authenticated
+using ((select public."ARIMORI_is_admin"()))
+with check ((select public."ARIMORI_is_admin"()));
+
+drop policy if exists "ARIMORI_admin_delete_home_slides" on public."ARIMORI_home_slides";
+create policy "ARIMORI_admin_delete_home_slides"
+on public."ARIMORI_home_slides"
+for delete to authenticated
+using ((select public."ARIMORI_is_admin"()));
+```
+
 ### 기존 일정 테이블에 길찾기 검색 문구 추가
 
 이미 `ARIMORI_schedules` 테이블을 만든 프로젝트에서는 아래 SQL을 한 번 실행한다. 기존 일정은 장소명을 초기 검색 문구로 사용한다.

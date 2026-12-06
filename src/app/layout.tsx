@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Serif_KR } from "next/font/google";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import { PwaInstallPrompt } from "@/components/pwa/PwaInstallPrompt";
 import "./globals.css";
+import "./pc.css";
 
 const notoSerifKr = Noto_Serif_KR({
   variable: "--font-arimori-serif",
@@ -60,7 +63,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ko">
       <body className={notoSerifKr.variable}>
         <div className="site-shell">
+          <SiteHeader />
           <main>{children}</main>
+          <SiteFooter />
           <PwaInstallPrompt />
           <BottomNav />
         </div>

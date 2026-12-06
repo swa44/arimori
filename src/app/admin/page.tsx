@@ -9,6 +9,7 @@ import { InquirySettingsForm } from "@/components/admin/InquirySettingsForm";
 import { AboutImageForm } from "@/components/admin/AboutImageForm";
 import { AboutStageImageManager } from "@/components/admin/AboutStageImageManager";
 import { HomeHeroForm } from "@/components/admin/HomeHeroForm";
+import { HomeSlideManager } from "@/components/admin/HomeSlideManager";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { createClient } from "@/lib/supabase/server";
 import type { ScheduleRow } from "@/lib/supabase/schedules";
@@ -16,11 +17,12 @@ import type { VideoRow } from "@/lib/supabase/videos";
 import type { NewsRow } from "@/lib/supabase/news";
 import { defaultHomeHero, getSiteImageUrl } from "@/lib/supabase/site-settings";
 import type { AboutStageImage } from "@/data/about-stages";
+import type { HomeSlide } from "@/data/home-slides";
 import type { ReviewCampaign, StampProgram } from "@/lib/supabase/events";
 
 export const metadata = { title: "관리자" };
 const pageSize = 20;
-type AdminTab = "schedules" | "videos" | "news" | "events" | "inquiries" | "home" | "about";
+type AdminTab = "schedules" | "videos" | "news" | "events" | "inquiries" | "home" | "slides" | "about";
 type InquiryRow = { id: string; name: string; phone: string; email: string; message: string; status: "new" | "in_progress" | "completed"; sms_status: "pending" | "sent" | "failed" | "not_configured"; created_at: string };
 const inquiryStatusLabel = { new: "새 문의", in_progress: "처리 중", completed: "처리 완료" };
 
@@ -38,7 +40,7 @@ function dateTime(value: string) {
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string; view?: string; page?: string; q?: string; year?: string }> }) {
   const params = await searchParams;
-  const activeTab: AdminTab = params.tab === "videos" || params.tab === "news" || params.tab === "events" || params.tab === "inquiries" || params.tab === "home" || params.tab === "about" ? params.tab : "schedules";
+  const activeTab: AdminTab = params.tab === "videos" || params.tab === "news" || params.tab === "events" || params.tab === "inquiries" || params.tab === "home" || params.tab === "slides" || params.tab === "about" ? params.tab : "schedules";
   const scheduleView = params.view === "past" ? "past" : "upcoming";
   const requestedPage = Number.parseInt(params.page ?? "1", 10);
   const currentPage = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
@@ -60,6 +62,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   let aboutImagePath: string | null = null;
   let aboutStageImages: AboutStageImage[] = [];
   let homeHero = defaultHomeHero;
+  let homeSlides: HomeSlide[] = [];
   let stampPrograms: StampProgram[] = [];
   let reviewCampaigns: Array<ReviewCampaign & { ARIMORI_schedules: { title: string } | null }> = [];
 
@@ -106,6 +109,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       title: data?.home_hero_title?.trim() || defaultHomeHero.title,
       subtitle: data?.home_hero_subtitle?.trim() || defaultHomeHero.subtitle,
     };
+  } else if (activeTab === "slides") {
+    const { data } = await supabase.from("ARIMORI_home_slides").select("*").order("display_order").order("created_at");
+    homeSlides = (data ?? []) as HomeSlide[];
   } else {
     const [{ data: settings }, { data: stageImages }] = await Promise.all([
       supabase.from("ARIMORI_site_settings").select("about_image_path").eq("id", true).maybeSingle(),
@@ -115,7 +121,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     aboutStageImages = (stageImages ?? []) as AboutStageImage[];
   }
   const totalPages = Math.max(1, Math.ceil((activeTab === "inquiries" ? inquiryCount : scheduleCount) / pageSize));
-  const activeGroup = activeTab === "events" ? "events" : activeTab === "inquiries" || activeTab === "home" ? "etc" : "manage";
+  const activeGroup = activeTab === "events" ? "events" : activeTab === "inquiries" || activeTab === "home" || activeTab === "slides" ? "etc" : "manage";
 
   return <div className="admin-shell">
     <header className="admin-topbar"><Link href="/" className="admin-brand">아리모리 <span>관리자</span></Link><LogoutButton /></header>
@@ -136,6 +142,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {activeGroup === "etc" && <nav className="admin-subtabs" aria-label="기타 세부 메뉴">
         <Link href="/admin?tab=inquiries" className={activeTab === "inquiries" ? "is-active" : ""}>공연문의</Link>
         <Link href="/admin?tab=home" className={activeTab === "home" ? "is-active" : ""}>홈 화면</Link>
+        <Link href="/admin?tab=slides" className={activeTab === "slides" ? "is-active" : ""}>PC 메인 슬라이드</Link>
       </nav>}
 
       {activeTab === "schedules" && <>
@@ -196,6 +203,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {activeTab === "home" && <>
         <div className="admin-heading"><div><h1>홈 화면 관리</h1><p>홈 상단의 세 문구를 관리합니다.</p></div></div>
         <HomeHeroForm {...homeHero} />
+      </>}
+
+      {activeTab === "slides" && <>
+        <div className="admin-heading"><div><h1>PC 메인 슬라이드</h1><p>PC로 접속했을 때 홈 상단에 전체 화면으로 넘어가는 사진을 관리합니다.</p></div></div>
+        <HomeSlideManager slides={homeSlides.map((slide) => ({ ...slide, url: getSiteImageUrl(slide.image_path) ?? "" }))} />
       </>}
 
       {((activeTab === "schedules" && scheduleCount > pageSize) || (activeTab === "inquiries" && inquiryCount > pageSize)) && <nav className="admin-pagination" aria-label="페이지 이동">

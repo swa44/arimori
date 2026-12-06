@@ -24,7 +24,13 @@ export function PwaInstallPrompt() {
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+      if (process.env.NODE_ENV === "production") {
+        navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+      } else {
+        // 개발 서버에서는 서비스워커가 /_next/static 파일을 캐시해 수정사항이 반영되지 않으므로 해제한다.
+        navigator.serviceWorker.getRegistrations().then((registrations) => registrations.forEach((registration) => registration.unregister()));
+        if ("caches" in window) caches.keys().then((keys) => keys.forEach((key) => caches.delete(key)));
+      }
     }
 
     const standalone = window.matchMedia("(display-mode: standalone)").matches

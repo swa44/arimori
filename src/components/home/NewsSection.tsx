@@ -23,6 +23,7 @@ export function NewsSection({ news }: { news: NewsRow[] }) {
 
   return <>
     <section className="home-section">
+      <h2 className="home-pc-heading"><span>NEWS &amp; STORIES</span>아리모리 소식</h2>
       <div className="news-list">
         {news.slice(0, 3).map((item) => (
           <button className="news-item" type="button" key={item.id} onClick={() => setSelectedNews(item)}>

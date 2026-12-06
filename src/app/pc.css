@@ -1,0 +1,823 @@
+/*
+ * PC 홈페이지형 화면
+ * - 너비 1024px 이상 + 마우스(정밀 포인터)를 쓰는 기기에서만 적용한다.
+ * - 휴대폰·태블릿·좁은 창은 기존 모바일 화면을 그대로 사용한다.
+ * - /admin, /event, /offline 은 SiteHeader 가 렌더링되지 않으므로 body:has(.pc-header) 조건에서 제외된다.
+ */
+
+/* 모바일에서는 PC 전용 요소를 숨긴다. */
+.pc-header,
+.pc-footer,
+.pc-hero,
+.home-pc-heading {
+  display: none;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  body:has(.pc-header) {
+    --pc-header-h: 100px;
+    --pc-max: 1240px;
+    --pc-gutter: 48px;
+    --pc-peach: #d9a583;
+    box-shadow: none;
+    max-width: none;
+  }
+
+  html:has(.pc-header) {
+    background: var(--paper);
+  }
+
+  body:has(.pc-header) .site-shell {
+    scroll-padding-top: var(--pc-header-h);
+    scrollbar-color: rgba(74, 68, 57, 0.32) transparent;
+    scrollbar-width: thin;
+  }
+  body:has(.pc-header) .site-shell::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+  }
+  body:has(.pc-header) .site-shell::-webkit-scrollbar-thumb {
+    background: rgba(74, 68, 57, 0.28);
+    border-radius: 8px;
+  }
+
+  body:has(.pc-header) main {
+    min-height: calc(100vh - var(--pc-header-h));
+    padding-bottom: 0;
+  }
+
+  body:has(.pc-header) .bottom-nav,
+  body:has(.pc-header) .route-loading-overlay,
+  body:has(.pc-header) .install-prompt {
+    display: none;
+  }
+
+  /* ───────── Header ───────── */
+  .pc-header {
+    background: #fffdf8;
+    border-bottom: 1px solid rgba(74, 68, 57, 0.08);
+    display: block;
+    height: var(--pc-header-h);
+    position: sticky;
+    top: 0;
+    transition:
+      background-color 260ms ease,
+      border-color 260ms ease,
+      box-shadow 260ms ease;
+    z-index: 1500;
+  }
+  .pc-header:not(.is-transparent) {
+    box-shadow: 0 6px 24px rgba(60, 50, 35, 0.06);
+  }
+  .pc-header.is-transparent {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .pc-header__inner {
+    align-items: center;
+    display: flex;
+    gap: 40px;
+    height: 100%;
+    margin: 0 auto;
+    max-width: calc(var(--pc-max) + var(--pc-gutter) * 2);
+    padding: 0 var(--pc-gutter);
+  }
+
+  .pc-header__logo {
+    display: block;
+    flex: 0 0 auto;
+    margin-right: auto;
+  }
+  .pc-header__logo img {
+    height: 64px;
+    width: auto;
+  }
+  .pc-header.is-transparent .pc-header__logo img {
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.45));
+  }
+
+  .pc-header__nav {
+    align-items: center;
+    display: flex;
+    gap: clamp(26px, 3.2vw, 52px);
+  }
+
+  .pc-header__link {
+    color: var(--ink);
+    display: grid;
+    font-family: var(--font-arimori-serif), serif;
+    font-size: 1.06rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    padding: 10px 0;
+    place-items: center;
+    position: relative;
+    white-space: nowrap;
+  }
+  .pc-header__link > span {
+    grid-area: 1 / 1;
+    transition:
+      opacity 220ms ease,
+      transform 220ms ease;
+  }
+  .pc-header__english {
+    font-size: 0.95em;
+    letter-spacing: 0.01em;
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .pc-header__link:hover .pc-header__label,
+  .pc-header__link:focus-visible .pc-header__label {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  .pc-header__link:hover .pc-header__english,
+  .pc-header__link:focus-visible .pc-header__english {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .pc-header__link::after {
+    background: var(--brand-olive);
+    bottom: 2px;
+    content: "";
+    height: 2px;
+    left: 50%;
+    position: absolute;
+    transform: translateX(-50%) scaleX(0);
+    transition: transform 220ms ease;
+    width: 22px;
+  }
+  .pc-header__link.is-active {
+    color: var(--brand-brown);
+  }
+  .pc-header__link.is-active::after {
+    transform: translateX(-50%) scaleX(1);
+  }
+
+  .pc-header.is-transparent .pc-header__link {
+    color: #fffdf8;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+  }
+  .pc-header.is-transparent .pc-header__link::after {
+    background: #fffdf8;
+  }
+
+  .pc-header__social {
+    align-items: center;
+    display: flex;
+    gap: 9px;
+    margin-left: 10px;
+  }
+
+  .pc-social {
+    --social-icon-bg: #ebe6dc;
+    align-items: center;
+    background: var(--social-icon-bg);
+    border-radius: 50%;
+    color: #3a372f;
+    display: flex;
+    height: 36px;
+    justify-content: center;
+    transition:
+      transform 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease;
+    width: 36px;
+  }
+  .pc-social:hover {
+    transform: translateY(-2px);
+  }
+  .pc-header:not(.is-transparent) .pc-social:hover {
+    --social-icon-bg: #dcd4c4;
+  }
+  .pc-header.is-transparent .pc-social {
+    color: #fff;
+  }
+  .pc-header.is-transparent .pc-social--youtube {
+    --social-icon-bg: var(--brand-olive);
+  }
+  .pc-header.is-transparent .pc-social--instagram {
+    --social-icon-bg: var(--brand-brown);
+  }
+  .pc-header.is-transparent .pc-social--blog {
+    --social-icon-bg: var(--brand-teal);
+  }
+  .pc-header.is-transparent .pc-social--contact {
+    --social-icon-bg: var(--brand-sage);
+  }
+
+  /* ───────── Footer ───────── */
+  .pc-footer {
+    background: #fffdf8;
+    border-top: 1px solid var(--line);
+    display: block;
+    position: relative;
+    z-index: 2;
+  }
+  .pc-footer__inner {
+    align-items: flex-start;
+    display: flex;
+    justify-content: space-between;
+    margin: 0 auto;
+    max-width: calc(var(--pc-max) + var(--pc-gutter) * 2);
+    padding: 48px var(--pc-gutter) 60px;
+  }
+  .pc-footer__logo {
+    height: 54px;
+    margin-bottom: 18px;
+    width: auto;
+  }
+  .pc-footer__info p {
+    color: #4e4a42;
+    font-size: 0.88rem;
+    line-height: 1.8;
+    margin: 0;
+  }
+  .pc-footer__info p > span[aria-hidden] {
+    color: #bdb6a8;
+    margin: 0 10px;
+  }
+  .pc-footer__info a:hover {
+    text-decoration: underline;
+  }
+  .pc-footer__name strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .pc-footer__info .pc-footer__copyright {
+    color: #8d877c;
+    font-size: 0.76rem;
+    margin-top: 6px;
+  }
+  .pc-footer__social {
+    display: flex;
+    gap: 12px;
+    padding-top: 12px;
+  }
+  .pc-footer__social a {
+    --social-icon-bg: #25241f;
+    align-items: center;
+    background: var(--social-icon-bg);
+    border-radius: 50%;
+    color: #fff;
+    display: flex;
+    height: 38px;
+    justify-content: center;
+    transition: transform 180ms ease;
+    width: 38px;
+  }
+  .pc-footer__social a:hover {
+    transform: translateY(-2px);
+  }
+
+  /* ───────── 팝업은 화면 가운데에 ───────── */
+  body:has(.pc-header) .sheet-backdrop,
+  body:has(.pc-header) .news-modal-backdrop {
+    align-items: center;
+  }
+
+  /* ───────── Home ───────── */
+  .pc-hero {
+    background: #1d1c18;
+    display: block;
+    height: 100vh;
+    margin-top: calc(var(--pc-header-h) * -1);
+    min-height: 620px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pc-hero__slides,
+  .pc-hero__shade {
+    inset: 0;
+    position: absolute;
+  }
+  .pc-hero__slide {
+    height: 100%;
+    inset: 0;
+    object-fit: cover;
+    opacity: 0;
+    position: absolute;
+    transform: scale(1.04);
+    transition:
+      opacity 1200ms ease,
+      transform 6000ms ease-out;
+    width: 100%;
+  }
+  .pc-hero__slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .pc-hero__shade {
+    background:
+      linear-gradient(180deg, rgba(20, 18, 14, 0.5) 0%, rgba(20, 18, 14, 0) 26%),
+      linear-gradient(90deg, rgba(20, 18, 14, 0.62) 0%, rgba(20, 18, 14, 0.18) 55%, rgba(20, 18, 14, 0) 100%),
+      linear-gradient(0deg, rgba(20, 18, 14, 0.45) 0%, rgba(20, 18, 14, 0) 35%);
+  }
+  .pc-hero__content {
+    bottom: 22%;
+    color: #fffdf8;
+    left: 50%;
+    max-width: calc(var(--pc-max) + var(--pc-gutter) * 2);
+    padding: 0 var(--pc-gutter);
+    position: absolute;
+    transform: translateX(-50%);
+    width: 100%;
+  }
+  .pc-hero__kicker {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    margin: 0 0 14px 4px;
+    opacity: 0.9;
+  }
+  .pc-hero__title {
+    font-family: var(--font-arimori-serif), serif;
+    font-size: clamp(3.4rem, 5.4vw, 5.2rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1.12;
+    margin: 0;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.3);
+    word-break: keep-all;
+  }
+  .pc-hero__title span {
+    display: block;
+    font-size: 0.56em;
+    margin-top: 10px;
+  }
+
+  .pc-hero__scroll {
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    bottom: 74px;
+    cursor: pointer;
+    height: 52px;
+    left: 50%;
+    padding: 0;
+    position: absolute;
+    transform: translateX(-50%);
+    width: 30px;
+  }
+  .pc-hero__scroll span {
+    animation: pc-scroll-hint 1.8s ease-in-out infinite;
+    background: #fff;
+    border-radius: 2px;
+    height: 9px;
+    left: 50%;
+    position: absolute;
+    top: 9px;
+    transform: translateX(-50%);
+    width: 3px;
+  }
+  @keyframes pc-scroll-hint {
+    0% { opacity: 0; transform: translate(-50%, 0); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, 16px); }
+  }
+
+  .pc-hero__dots {
+    bottom: 36px;
+    display: flex;
+    gap: 12px;
+    left: 50%;
+    position: absolute;
+    transform: translateX(-50%);
+  }
+  .pc-hero__dots button {
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    cursor: pointer;
+    height: 10px;
+    padding: 0;
+    transition: background-color 200ms ease;
+    width: 10px;
+  }
+  .pc-hero__dots button.is-active,
+  .pc-hero__dots button:hover {
+    background: #fff;
+  }
+
+  body:has(.pc-header) .home-body {
+    align-items: start;
+    display: grid;
+    gap: 72px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin: 0 auto;
+    max-width: calc(var(--pc-max) + var(--pc-gutter) * 2);
+    padding: 100px var(--pc-gutter) 120px;
+  }
+  body:has(.pc-header) .home-pc-heading {
+    display: block;
+    font-family: var(--font-arimori-serif), serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    margin: 0 0 26px;
+  }
+  body:has(.pc-header) .home-pc-heading span {
+    color: var(--brand-teal);
+    display: block;
+    font-family: Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    margin-bottom: 8px;
+  }
+
+  body:has(.pc-header) .hero {
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+  }
+  body:has(.pc-header) .hero::before,
+  body:has(.pc-header) .hero::after,
+  body:has(.pc-header) .hero__top,
+  body:has(.pc-header) .hero__content {
+    display: none;
+  }
+  body:has(.pc-header) .hero__event-card {
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    gap: 26px;
+    grid-template-columns: 150px 1fr 38px;
+    margin-top: 0;
+    padding: 22px;
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease;
+  }
+  body:has(.pc-header) .hero__event-card.is-clickable:hover {
+    box-shadow: 0 24px 54px rgba(80, 67, 44, 0.16);
+    transform: translateY(-3px);
+  }
+  body:has(.pc-header) .hero__poster-thumb {
+    aspect-ratio: 3 / 4;
+    height: auto;
+  }
+  body:has(.pc-header) .hero__event-card h2 {
+    font-family: var(--font-arimori-serif), serif;
+    font-size: 1.6rem;
+    margin: 12px 0 10px;
+  }
+  body:has(.pc-header) .hero__event-card p {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  body:has(.pc-header) .home-section {
+    padding: 0;
+  }
+  body:has(.pc-header) .news-item {
+    padding: 22px 4px;
+  }
+  body:has(.pc-header) .news-item h3 {
+    font-size: 1.08rem;
+  }
+
+  /* ───────── Sub pages: 공통 ───────── */
+  body:has(.pc-header) .page-pattern {
+    min-height: 0;
+  }
+  body:has(.pc-header) .page-header,
+  body:has(.pc-header) .calendar-toolbar {
+    margin: 0 auto;
+    max-width: calc(var(--pc-max) + var(--pc-gutter) * 2);
+    padding: 84px var(--pc-gutter) 52px;
+  }
+  body:has(.pc-header) .page-header .eyebrow,
+  body:has(.pc-header) .calendar-toolbar .eyebrow {
+    font-size: 0.82rem;
+    letter-spacing: 0.2em;
+  }
+  body:has(.pc-header) .page-header h1,
+  body:has(.pc-header) .calendar-toolbar h1 {
+    font-size: 3.1rem;
+    margin-top: 10px;
+  }
+  body:has(.pc-header) .page-header__description,
+  body:has(.pc-header) .calendar-toolbar__description {
+    font-size: 1.05rem;
+    margin-top: 14px;
+    max-width: 640px;
+  }
+  body:has(.pc-header) .page-wrap {
+    margin: 0 auto;
+    max-width: calc(var(--pc-max) + var(--pc-gutter) * 2);
+    padding: 0 var(--pc-gutter) 120px;
+  }
+  body:has(.pc-header) .section-heading {
+    margin-bottom: 30px;
+  }
+  body:has(.pc-header) .section-title {
+    font-size: 2.1rem;
+  }
+
+  /* ───────── 소개 ───────── */
+  body:has(.pc-header) .about-introduction {
+    align-items: stretch;
+    border-radius: 30px;
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-bottom: 0;
+  }
+  body:has(.pc-header) .about-introduction:has(.about-introduction__image) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  body:has(.pc-header) .about-introduction__image {
+    height: 100%;
+    min-height: 420px;
+  }
+  body:has(.pc-header) .about-introduction__image img {
+    height: 100%;
+    object-fit: cover;
+  }
+  body:has(.pc-header) .about-introduction__copy {
+    align-self: center;
+    padding: 56px 60px;
+  }
+  body:has(.pc-header) .about-introduction__copy p {
+    font-size: 1.05rem;
+    line-height: 2;
+  }
+  body:has(.pc-header) .about-introduction__copy p + p {
+    margin-top: 22px;
+  }
+
+  body:has(.pc-header) .about-section {
+    margin-top: 110px;
+  }
+
+  /* 아리모리가 만드는 무대: 흰색 전면 배경 + 아이보리 3열 카드 */
+  body:has(.pc-header) .about-section[aria-labelledby="about-stage-title"] {
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    padding: 110px max(var(--pc-gutter), calc((100vw - var(--pc-max)) / 2)) 120px;
+  }
+  body:has(.pc-header) .performance-grid {
+    counter-reset: stage;
+    gap: 36px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body:has(.pc-header) .performance-card {
+    align-content: start;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #fbf7ef;
+    border: 1px solid rgba(112, 83, 61, 0.1);
+    border-radius: 22px;
+    box-shadow: 0 14px 34px rgba(80, 67, 44, 0.08);
+    counter-increment: stage;
+    gap: 20px;
+    grid-template-columns: 1fr;
+    padding: 34px 30px 30px;
+    position: relative;
+    transition:
+      transform 220ms ease,
+      background-color 220ms ease;
+  }
+  body:has(.pc-header) .performance-card:hover {
+    background: #f8f2e6;
+    box-shadow: 0 20px 42px rgba(80, 67, 44, 0.13);
+    transform: translateY(-4px);
+  }
+  body:has(.pc-header) .performance-card::before {
+    color: #bf8461;
+    content: counter(stage, decimal-leading-zero) ".";
+    font-family: var(--font-arimori-serif), serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    position: absolute;
+    right: 28px;
+    top: 26px;
+  }
+  body:has(.pc-header) .performance-card .performance-card__icon,
+  body:has(.pc-header) .performance-card:nth-child(n) .performance-card__icon {
+    background: rgba(191, 132, 97, 0.13);
+    color: #b5774f;
+    height: 56px;
+    width: 56px;
+  }
+  body:has(.pc-header) .performance-card h3 {
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-family: var(--font-arimori-serif), serif;
+    font-size: 1.3rem;
+    margin: 0 0 10px;
+    padding-top: 20px;
+  }
+  body:has(.pc-header) .performance-card p {
+    color: #5a4e44;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    word-break: keep-all;
+  }
+  body:has(.pc-header) .stage-photo-strip {
+    margin-top: auto;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+  body:has(.pc-header) .stage-photo-strip > button {
+    flex-basis: calc(50% - 4px);
+  }
+  body:has(.pc-header) .stage-photo-strip.is-single > button {
+    flex-basis: 100%;
+  }
+
+  /* 아리모리가 이어가는 가치 */
+  body:has(.pc-header) .about-values {
+    gap: 22px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  body:has(.pc-header) .about-values article {
+    border-radius: 24px;
+    padding: 34px 28px;
+  }
+  body:has(.pc-header) .about-values article > span {
+    font-family: var(--font-arimori-serif), serif;
+    font-size: 2.2rem;
+    margin-bottom: 18px;
+  }
+  body:has(.pc-header) .about-values h3 {
+    font-size: 1.3rem;
+    margin-bottom: 12px;
+  }
+  body:has(.pc-header) .about-values p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  /* 주요 활동 (연혁) */
+  body:has(.pc-header) .about-timeline {
+    max-width: 980px;
+  }
+  body:has(.pc-header) .about-timeline::before {
+    background: var(--pc-peach);
+    left: 140px;
+    width: 3px;
+  }
+  body:has(.pc-header) .about-timeline article {
+    gap: 64px;
+    grid-template-columns: 110px 1fr;
+    padding-bottom: 46px;
+  }
+  body:has(.pc-header) .about-timeline__year {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--ink);
+    font-family: var(--font-arimori-serif), serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    height: auto;
+    justify-content: flex-start;
+    width: auto;
+  }
+  body:has(.pc-header) .about-timeline__year::after {
+    background: var(--paper);
+    border: 3px solid var(--pc-peach);
+    border-radius: 50%;
+    content: "";
+    height: 15px;
+    left: 132px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+  }
+  body:has(.pc-header) .about-timeline h3 {
+    font-size: 1.35rem;
+    margin: 4px 0 10px;
+  }
+  body:has(.pc-header) .about-timeline p {
+    font-size: 0.98rem;
+    line-height: 1.9;
+  }
+
+  /* ───────── 공연일정 ───────── */
+  body:has(.pc-header) .schedule-page,
+  body:has(.pc-header) .schedule-list {
+    min-height: 0;
+    overflow: visible;
+  }
+  body:has(.pc-header) .calendar-toolbar__title-row {
+    justify-content: flex-start;
+    gap: 22px;
+  }
+  body:has(.pc-header) .calendar-toolbar__controls {
+    margin: 10px 0 0;
+  }
+  body:has(.pc-header) .calendar-toolbar__controls .icon-button {
+    border: 1px solid var(--line);
+    height: 44px;
+    width: 44px;
+  }
+  body:has(.pc-header) .schedule-list__items {
+    background: transparent;
+    gap: 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 auto;
+    max-width: calc(var(--pc-max) + var(--pc-gutter) * 2);
+    padding: 0 var(--pc-gutter) 120px;
+  }
+  body:has(.pc-header) .schedule-item {
+    align-items: center;
+    border-radius: 24px;
+    min-height: 132px;
+    padding: 30px 32px;
+  }
+  body:has(.pc-header) .schedule-item:hover {
+    box-shadow: 0 16px 36px rgba(72, 61, 48, 0.16);
+    transform: translateY(-3px);
+  }
+  body:has(.pc-header) .schedule-item__status--top {
+    right: 26px;
+    top: 30px;
+  }
+  body:has(.pc-header) .schedule-item h3 {
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+  }
+  body:has(.pc-header) .schedule-item p {
+    font-size: 0.98rem;
+  }
+  body:has(.pc-header) .empty-agenda {
+    border-radius: 24px;
+    grid-column: 1 / -1;
+    padding: 70px 28px;
+  }
+
+  /* ───────── 공연영상 ───────── */
+  body:has(.pc-header) .video-list {
+    gap: 44px 32px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body:has(.pc-header) .video-list:not(:has(> :nth-child(3))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body:has(.pc-header) .video-card {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  body:has(.pc-header) .video-card__visual {
+    border-radius: 18px;
+  }
+  body:has(.pc-header) .video-card__visual img {
+    transition: transform 400ms ease;
+  }
+  body:has(.pc-header) .video-card:hover .video-card__visual img {
+    transform: scale(1.04);
+  }
+  body:has(.pc-header) .video-card h2 {
+    font-family: var(--font-arimori-serif), serif;
+    font-size: 1.15rem;
+    margin: 18px 0 6px;
+  }
+  body:has(.pc-header) .video-card p {
+    font-size: 0.88rem;
+  }
+
+  /* ───────── 공연문의 ───────── */
+  body:has(.pc-header) .page-pattern--contact .page-wrap {
+    align-items: start;
+    display: grid;
+    gap: 60px;
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+  body:has(.pc-header) .page-pattern--contact .contact-list {
+    gap: 14px;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  body:has(.pc-header) .page-pattern--contact .inquiry-section {
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 0;
+    padding: 40px 44px;
+  }
+  body:has(.pc-header) .contact-link {
+    padding: 20px;
+    transition: transform 180ms ease;
+  }
+  body:has(.pc-header) .contact-link:hover {
+    transform: translateX(3px);
+  }
+  body:has(.pc-header) .contact-link strong {
+    font-size: 0.95rem;
+  }
+  body:has(.pc-header) .contact-link span {
+    font-size: 0.9rem;
+  }
+  body:has(.pc-header) .inquiry-form .field > label {
+    font-size: 0.95rem;
+  }
+}
